@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的餐廳 Tier List</title>
+    <style>
+        :root {
+            --tier-hot: #ff4d4d;    /* 夯 */
+            --tier-top: #ffbd4d;    /* 頂級 */
+            --tier-high: #ffff4d;   /* 人上人 */
+            --tier-npc: #f5e6cc;    /* NPC */
+            --tier-bad: #cccccc;    /* 拉完了 */
+        }
+        body { font-family: sans-serif; background-color: #f0f2f5; margin: 0; padding: 15px; }
+        .container { max-width: 600px; margin: auto; }
+        h1 { text-align: center; color: #333; font-size: 1.5rem; }
+
+        /* 新增區域 */
+        .input-card { background: white; padding: 15px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .input-group { display: flex; flex-direction: column; gap: 10px; }
+        input, select, button { padding: 12px; font-size: 16px; border-radius: 8px; border: 1px solid #ddd; }
+        button { background-color: #28a745; color: white; border: none; font-weight: bold; cursor: pointer; }
+
+        /* Tier List 表格區域 */
+        .tier-row { display: flex; min-height: 80px; margin-bottom: 5px; border-radius: 4px; overflow: hidden; background: #e0e0e0; }
+        .tier-label { 
+            width: 80px; display: flex; align-items: center; justify-content: center; 
+            font-weight: bold; font-size: 1.1rem; color: #333; text-align: center; flex-shrink: 0;
+        }
+        .tier-content { flex-grow: 1; display: flex; flex-wrap: wrap; align-content: flex-start; padding: 10px; gap: 8px; }
+        
+        /* 餐廳標籤 */
+        .restaurant-tag { 
+            background: white; padding: 6px 12px; border-radius: 20px; font-size: 14px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 5px;
+        }
+        .del-icon { color: #ff4d4d; cursor: pointer; font-weight: bold; margin-left: 5px; }
+
+        /* 各等級顏色 */
+        .bg-夯 { background-color: var(--tier-hot); }
+        .bg-頂級 { background-color: var(--tier-top); }
+        .bg-人上人 { background-color: var(--tier-high); }
+        .bg-NPC { background-color: var(--tier-npc); }
+        .bg-拉完了 { background-color: var(--tier-bad); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🍴 餐廳評比 Tier List</h1>
+
+    <div class="input-card">
+        <div class="input-group">
+            <input type="text" id="resName" placeholder="輸入餐廳名稱..." maxlength="20">
+            <select id="tierSelect">
+                <option value="夯">夯 (極力推薦)</option>
+                <option value="頂級">頂級 (非常好吃)</option>
+                <option value="人上人">人上人 (水準之上)</option>
+                <option value="NPC">NPC (普普通通)</option>
+                <option value="拉完了">拉完了 (不會再去)</option>
+            </select>
+            <button onclick="addRestaurant()">新增評比</button>
+        </div>
+    </div>
+
+    <div id="tierListDisplay">
+        </div>
+</div>
+
+<script>
+    const tiers = ["夯", "頂級", "人上人", "NPC", "拉完了"];
+    let data = JSON.parse(localStorage.getItem('restaurantTier')) || {
+        "夯": [], "頂級": [], "人上人": [], "NPC": [], "拉完了": []
+    };
+
+    function render() {
+        const container = document.getElementById('tierListDisplay');
+        container.innerHTML = '';
+
+        tiers.forEach(t => {
+            let html = `
+                <div class="tier-row">
+                    <div class="tier-label bg-${t}">${t}</div>
+                    <div class="tier-content">
+            `;
+            data[t].forEach((name, index) => {
+                html += `
+                    <div class="restaurant-tag">
+                        ${name}
+                        <span class="del-icon" onclick="removeRes('${t}', ${index})">×</span>
+                    </div>
+                `;
+            });
+            html += `</div></div>`;
+            container.innerHTML += html;
+        });
+        localStorage.setItem('restaurantTier', JSON.stringify(data));
+    }
+
+    function addRestaurant() {
+        const name = document.getElementById('resName').value.trim();
+        const tier = document.getElementById('tierSelect').value;
+        if (name) {
+            data[tier].push(name);
+            document.getElementById('resName').value = '';
+            render();
+        }
+    }
+
+    function removeRes(tier, index) {
+        if(confirm('確定要刪除這間餐廳嗎？')) {
+            data[tier].splice(index, 1);
+            render();
+        }
+    }
+
+    render();
+</script>
+
+</body>
+</html>
